@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22256%22 height=%22256%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%230058ff%22></rect><path fill=%22%23fff%22 d=%22M72.15 21.33L72.15 21.33Q74.49 22.50 74.90 25.02Q75.30 27.54 73.59 29.61L73.59 29.61Q72.42 31.23 70.58 31.41Q68.73 31.59 66.84 30.69L66.84 30.69Q64.68 29.70 62.30 29.16Q59.91 28.62 57.30 28.62L57.30 28.62Q52.44 28.62 48.62 30.15Q44.79 31.68 42.09 34.52Q39.39 37.35 38.00 41.22Q36.60 45.09 36.60 49.77L36.60 49.77Q36.60 55.26 38.18 59.31Q39.75 63.36 42.54 66.06Q45.33 68.76 49.11 70.07Q52.89 71.37 57.30 71.37L57.30 71.37Q59.73 71.37 62.16 70.92Q64.59 70.47 66.84 69.30L66.84 69.30Q68.73 68.40 70.58 68.67Q72.42 68.94 73.68 70.56L73.68 70.56Q75.48 72.81 74.99 75.20Q74.49 77.58 72.24 78.66L72.24 78.66Q69.90 79.83 67.43 80.60Q64.95 81.36 62.43 81.77Q59.91 82.17 57.30 82.17L57.30 82.17Q50.82 82.17 45.02 80.10Q39.21 78.03 34.67 73.98Q30.12 69.93 27.51 63.86Q24.90 57.78 24.90 49.77L24.90 49.77Q24.90 42.84 27.29 36.99Q29.67 31.14 34.04 26.87Q38.40 22.59 44.34 20.21Q50.28 17.82 57.30 17.82L57.30 17.82Q61.26 17.82 65.04 18.72Q68.82 19.62 72.15 21.33Z%22></path></svg>"
+    />
+    <meta charset="UTF-8" />
+    <meta http-equiv="“Pragma”" content="”no-cache”" />
+    <meta http-equiv="“Expires”" content="”-1″" />
+    <meta http-equiv="“CACHE-CONTROL”" content="”NO-CACHE”" />
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="css/p2_style.css" />
+
+    <title>Portfolio Project</title>
+  </head>
+
+  <body>
+    <header>
+      <h1>Company Automation Projects</h1>
+      <p class="lead">
+        Automation Projects For Company Departments Using Python
+      </p>
+    </header>
+    <main>
+      <article id="inventory">
+        <h2>Inventory — Auto Stock Reorder & Alert System</h2>
+        <div class="meta">
+          Checks inventory levels and automatically sends reorder emails.
+        </div>
+        <pre>
+import pandas as pd
+import smtplib
+from email.mime.text import MIMEText
+from datetime import datetime
+
+inventory = pd.read_excel("inventory.xlsx")
+low_stock = inventory[inventory['Quantity'] < inventory['Reorder_Level']]
+
+if not low_stock.empty:
+    po = low_stock.copy()
+    po['PO_Date'] = datetime.now().strftime('%Y-%m-%d')
+    po.to_excel("auto_purchase_order.xlsx", index=False)
+
+    msg = MIMEText(f"Auto Reorder Triggered for: \n{low_stock.to_string(index=False)}")
+    msg['Subject'] = '⚠️ Auto Reorder Notification'
+    msg['From'] = 'inventory@company.com'
+    msg['To'] = 'supplier@vendor.com'
+
+    with smtplib.SMTP('smtp.gmail.com', 587) as server:
+        server.starttls()
+        server.login('inventory@company.com', 'APP_PASSWORD')
+        server.send_message(msg)
+
+    print("✅ Reorder notification sent and PO generated.")
+else:
+    print("✅ All stock levels normal.")</pre
+        >
+        <details open>
+          <summary>Sample Outputs</summary>
+          <pre>
+✅ Reorder notification sent and PO generated.
+Generated: auto_purchase_order.xlsx, email sent.</pre
+          >
+          <pre>
+✅ All stock levels normal.
+No reorder triggered.</pre
+          >
+        </details>
+      </article>
+
+      <article id="finance">
+        <h2>Finance — Automated Daily Expense Tracker</h2>
+        <div class="meta">
+          Categorizes transactions and sends daily summary email.
+        </div>
+        <pre>
+import pandas as pd
+import smtplib
+from email.mime.text import MIMEText
+
+df = pd.read_csv("transactions.csv")
+categories = {
+    'Utilities': ['electricity', 'water', 'internet'],
+    'Office Supplies': ['stationery', 'paper', 'printer'],
+    'Travel': ['uber', 'flight', 'hotel']
+}
+
+df['Category'] = 'Other'
+for cat, keywords in categories.items():
+    df.loc[df['Description'].str.lower().str.contains('|'.join(keywords)), 'Category'] = cat
+
+summary = df.groupby('Category')['Amount'].sum()
+msg = MIMEText(f"📊 Daily Expense Summary:\n\n{summary.to_string()}")
+msg['Subject'] = 'Daily Finance Report'
+msg['From'] = 'finance@company.com'
+msg['To'] = 'cfo@company.com'
+
+with smtplib.SMTP('smtp.gmail.com', 587) as server:
+    server.starttls()
+    server.login('finance@company.com', 'APP_PASSWORD')
+    server.send_message(msg)
+
+print("✅ Daily finance report sent.")</pre
+        >
+        <details open>
+          <summary>Sample Outputs</summary>
+          <pre>
+📊 Daily Expense Summary:
+Utilities         320.00
+Office Supplies   450.00
+Travel            1500.00
+✅ Daily finance report sent.</pre
+          >
+          <pre>
+📊 Daily Expense Summary:
+Other             720.00
+✅ Daily finance report sent successfully.</pre
+          >
+        </details>
+      </article>
+
+      <article id="hr">
+        <h2>HR — Attendance & Payroll Integration</h2>
+        <div class="meta">
+          Processes attendance logs and updates payroll sheets.
+        </div>
+        <pre>
+import pandas as pd
+from datetime import datetime
+
+attendance = pd.read_csv("attendance_log.csv")
+employees = pd.read_excel("employees.xlsx")
+attendance['In'] = pd.to_datetime(attendance['In'])
+attendance['Out'] = pd.to_datetime(attendance['Out'])
+attendance['Hours_Worked'] = (attendance['Out'] - attendance['In']).dt.total_seconds() / 3600
+attendance['Late'] = attendance['In'].dt.time > datetime.strptime("09:00", "%H:%M").time()
+
+merged = employees.merge(attendance.groupby('Employee_ID').agg({
+    'Hours_Worked': 'sum',
+    'Late': 'sum'
+}).reset_index(), on='Employee_ID')
+
+merged['Pay'] = (merged['Hours_Worked'] * merged['Hourly_Rate']) - (merged['Late'] * 10)
+merged.to_excel("payroll_updated.xlsx", index=False)
+print("✅ Payroll updated with attendance data.")</pre
+        >
+        <details open>
+          <summary>Sample Outputs</summary>
+          <pre>
+✅ Payroll updated with attendance data.
+Saved file: payroll_updated.xlsx</pre
+          >
+          <pre>
+✅ Payroll calculated successfully.
+Late penalty applied to 3 employees.</pre
+          >
+        </details>
+      </article>
+
+      <article id="sales">
+        <h2>Sales — Auto Sales Dashboard Generator</h2>
+        <div class="meta">
+          Creates visual charts and embeds into PowerPoint reports.
+        </div>
+        <pre>
+import pandas as pd
+import matplotlib.pyplot as plt
+from pptx import Presentation
+from pptx.util import Inches
+
+sales = pd.read_csv("sales_data.csv")
+summary = sales.groupby('Region')['Revenue'].sum().reset_index()
+plt.bar(summary['Region'], summary['Revenue'])
+plt.title('Sales by Region')
+plt.savefig('sales_chart.png')
+plt.close()
+
+prs = Presentation()
+slide = prs.slides.add_slide(prs.slide_layouts[5])
+title = slide.shapes.title
+title.text = "Daily Sales Summary"
+slide.shapes.add_picture('sales_chart.png', Inches(1), Inches(1.5), height=Inches(3))
+prs.save('daily_sales_report.pptx')
+print("✅ Sales dashboard generated as PowerPoint.")</pre
+        >
+        <details open>
+          <summary>Sample Outputs</summary>
+          <pre>
+✅ Sales dashboard generated as PowerPoint.
+Generated: sales_chart.png, daily_sales_report.pptx</pre
+          >
+          <pre>
+✅ Chart updated successfully.
+Sales growth: +12% from previous day.</pre
+          >
+        </details>
+      </article>
+
+      <article id="forecast">
+        <h2>Cross-Department — AI-Powered Demand Forecast</h2>
+        <div class="meta">
+          Predicts next month's demand based on historical data.
+        </div>
+        <pre>
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+import numpy as np
+
+data = pd.read_csv("historical_sales.csv")
+data['Month_Index'] = np.arange(len(data))
+X = data[['Month_Index']]
+y = data['Units_Sold']
+model = LinearRegression()
+model.fit(X, y)
+next_month_index = np.array([[len(data)]])
+forecast = model.predict(next_month_index)[0]
+print(f"📈 Predicted demand for next month: {forecast:.0f} units")
+with open("demand_forecast.txt", "w") as f:
+    f.write(f"Predicted next-month demand: {forecast:.0f} units")</pre
+        >
+        <details open>
+          <summary>Sample Outputs</summary>
+          <pre>
+📈 Predicted demand for next month: 4200 units
+Saved file: demand_forecast.txt</pre
+          >
+          <pre>
+📈 Forecast completed.
+Predicted demand: 3980 units (−5% variance from last month)</pre
+          >
+        </details>
+      </article>
+    </main>
+  </body>
+
+  <footer>
+    <p class="copyright-text">© Copyright 2023 _______</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</html>
